@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reel — Ambil audio atau video dari YouTube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="logo">
+    <span class="logo-mark">◎</span>
+    <span class="logo-text">REEL</span>
+  </div>
+  <div class="topbar-note">local capture tool — jalan di komputermu sendiri</div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">001 — TEMPEL TAUTAN ATAU UPLOAD FILE</p>
+    <h1>Tarik audio/video dari YouTube,<br>atau kompres file milikmu sendiri.</h1>
+    <p class="hero-sub">Tempel link YouTube atau upload file audio/video dari perangkatmu, pilih mau ambil suaranya saja atau videonya sekalian, atur tingkat kompresi, lalu putar rekamannya.</p>
+  </section>
+
+  <section class="console">
+    <div class="deck panel">
+      <div class="panel-label">CONTROL DECK</div>
+
+      <div class="source-tabs" id="source-tabs">
+        <button type="button" class="source-tab active" data-source="youtube">Dari YouTube</button>
+        <button type="button" class="source-tab" data-source="upload">Upload File</button>
+      </div>
+
+      <div id="youtube-section">
+        <label class="field">
+          <span class="field-label">Tautan YouTube</span>
+          <input id="url-input" type="text" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+        </label>
+      </div>
+
+      <div id="upload-section" hidden>
+        <label class="field">
+          <span class="field-label">Pilih file audio / video</span>
+          <div class="file-drop" id="file-drop">
+            <input id="file-input" type="file" accept=".mp4,.mkv,.mov,.avi,.webm,.flv,.mp3,.wav,.m4a,.aac,.flac,.ogg">
+            <span id="file-drop-text">Klik untuk pilih file, atau tarik file ke sini</span>
+          </div>
+        </label>
+        <p class="field-hint" id="file-info-hint"></p>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="mode-field-label">Mode pengambilan</span>
+        <div class="mode-toggle" id="mode-toggle">
+          <button type="button" class="mode-btn active" data-mode="audio">
+            <span class="mode-icon">♪</span>
+            <span id="mode-audio-label">Audio saja</span>
+            <span class="mode-sub">.mp3</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="video">
+            <span class="mode-icon">▣</span>
+            <span id="mode-video-label">Video + Audio</span>
+            <span class="mode-sub">.mp4</span>
+          </button>
+        </div>
+      </div>
+
+      <label class="field" id="quality-field">
+        <span class="field-label">Resolusi maksimal</span>
+        <select id="quality-select">
+          <option value="best">Terbaik yang tersedia</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+        </select>
+      </label>
+
+      <label class="field" id="compress-field">
+        <span class="field-label">Tingkat kompresi</span>
+        <select id="compress-select">
+          <option value="none">Tidak dikompres (ukuran asli)</option>
+          <option value="light">Ringan</option>
+          <option value="medium" selected>Sedang</option>
+          <option value="strong">Kuat (ukuran paling kecil)</option>
+        </select>
+      </label>
+      <p class="field-hint" id="compress-hint">Butuh ffmpeg terinstal di sistem untuk kompresi.</p>
+
+      <div class="estimate-box" id="estimate-box" hidden>
+        <span class="estimate-label">Perkiraan ukuran</span>
+        <span class="estimate-value" id="estimate-value">—</span>
+      </div>
+
+      <button id="capture-btn" class="capture-btn">
+        <span class="capture-btn-label" id="capture-btn-label">MULAI REKAM</span>
+      </button>
+
+      <p id="error-msg" class="error-msg" hidden></p>
+    </div>
+
+    <div class="reel-panel panel">
+      <div class="panel-label">STATUS</div>
+
+      <div class="reel-visual">
+        <svg id="reel-svg" viewBox="0 0 200 200" width="150" height="150">
+          <circle cx="100" cy="100" r="92" class="reel-rim" />
+          <circle id="reel-tape" cx="100" cy="100" r="70" class="reel-tape" />
+          <circle cx="100" cy="100" r="26" class="reel-hub" />
+          <g id="reel-spokes">
+            <circle cx="100" cy="55" r="6" class="spoke" />
+            <circle cx="139" cy="122" r="6" class="spoke" />
+            <circle cx="61" cy="122" r="6" class="spoke" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="readout">
+        <div class="readout-row">
+          <span class="readout-key">STATE</span>
+          <span class="readout-val" id="state-val">standby</span>
+        </div>
+        <div class="readout-row">
+          <span class="readout-key">PROGRESS</span>
+          <span class="readout-val" id="percent-val">0%</span>
+        </div>
+        <div class="readout-row">
+          <span class="readout-key">SPEED</span>
+          <span class="readout-val" id="speed-val">—</span>
+        </div>
+        <div class="readout-row">
+          <span class="readout-key">ETA</span>
+          <span class="readout-val" id="eta-val">—</span>
+        </div>
+      </div>
+
+      <div class="vu-meter">
+        <div class="vu-fill" id="vu-fill"></div>
+      </div>
+
+      <div id="result" class="result" hidden>
+        <p class="result-title" id="result-title"></p>
+        <p class="result-size" id="result-size" hidden></p>
+        <a id="result-download" class="result-btn" href="#" download>Simpan file</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="footnote">
+    <p><strong>002 — CATATAN</strong> — Alat ini berjalan di komputermu sendiri lewat Flask + yt-dlp, tidak ada data yang dikirim ke server pihak ketiga. Gunakan hanya untuk konten yang memang boleh kamu unduh (video milikmu, berlisensi bebas, atau untuk penggunaan pribadi sesuai ketentuan layanan). Mengunduh konten berhak cipta tanpa izin bisa melanggar hukum di banyak negara.</p>
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
